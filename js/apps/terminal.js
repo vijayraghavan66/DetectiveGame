@@ -55,7 +55,7 @@
 
   function open() {
     LS.wm.open({ id: 'terminal', app: 'terminal', glyph: 'terminal', title: 'Command Prompt', width: 660, height: 440, build });
-    const input = document.querySelector('.term-input');
+    const input = LS.wm.get('terminal').body.querySelector('.term-input');
     if (input && !LS.wm.isCompact()) input.focus();
   }
 

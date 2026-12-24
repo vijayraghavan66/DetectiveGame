@@ -19,7 +19,11 @@ You need to work out:
 - Messenger, Sticky Notes, picture viewer with file metadata, Event Viewer and Command Prompt
 - A Case Board for pinning clues and filing your conclusion, with three endings
 - Tiered hints if you get stuck
+- Behaves like an operating system: right-click menus and Properties, movable desktop icons, windows that snap and resize from any edge, Show Desktop, Run, Task Manager and Display Properties (five wallpapers, two screensavers)
+- Extras to play with: an offline web browser, Paint, Calculator and a media player with three synthesised tunes
 - Sounds synthesised with the Web Audio API, with a mute button
+- A living desktop (drifting clouds, a balloon, birds, a sailing boat, chimney smoke), a harbour logon screen with a sweeping lighthouse, and a starfield screensaver after two idle minutes
+- An old-monitor effect (scanlines and curved-glass shading) you can switch off from the taskbar; movement calms down if your system asks for reduced motion
 - Progress saved in `localStorage`, with **Reset Case** to start over
 - Works on desktop and phone screens
 
@@ -48,12 +52,12 @@ In the repository, go to **Settings → Pages**, choose **Deploy from a branch**
 
 ```
 index.html
-css/        base, desktop (logon, taskbar, menus, dialogs), windows, apps
-js/core/    DOM helpers, icons, saved state, audio, window manager, shell
+css/        base, desktop (logon, taskbar, menus, dialogs), windows, apps, fx (depth and animation), os (extras)
+js/core/    DOM helpers, icons, saved state, audio, window manager, shell, desktop behaviour, effects
 js/data/    story content and generated SVG artwork
 js/apps/    one file per program
 js/story/   objectives, hints and endings
-assets/     wallpaper and favicon
+assets/     wallpaper, moving sprites, textures, pointers and favicon
 ```
 
 Plain HTML, CSS and JavaScript: no frameworks, no dependencies, no external requests. All artwork, icons and documents are drawn as SVG for this project. Vesper XP is a made-up operating system, and every person and company in the story is fictional.

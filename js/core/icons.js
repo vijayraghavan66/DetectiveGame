@@ -82,6 +82,33 @@
 
     offline: '<rect x="6" y="8" width="24" height="18" fill="#cfe4ff" stroke="#26436e" stroke-width="2"/><rect x="18" y="20" width="24" height="18" fill="#a9ccff" stroke="#26436e" stroke-width="2"/><path d="M26 24l16 16M42 24L26 40" stroke="#e0261c" stroke-width="5"/>',
 
+    computer: `<defs>${grad('m', '#f6f4e8', '#bdb9a4')}${grad('n', '#8fd0ff', '#1e63d0')}</defs>` +
+      '<rect x="6" y="6" width="36" height="27" rx="3" fill="url(#m)" stroke="#6d6a58"/><rect x="10" y="10" width="28" height="19" fill="url(#n)" stroke="#31476e"/>' +
+      '<path d="M19 33h10l2 6H17z" fill="#d5d2c0" stroke="#6d6a58"/><rect x="11" y="39" width="26" height="4" rx="2" fill="url(#m)" stroke="#6d6a58"/><path d="M12 13q8-3 18 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>',
+
+    globe: `<defs><radialGradient id="w" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d7f0ff"/><stop offset=".5" stop-color="#3f97e8"/><stop offset="1" stop-color="#0d3f96"/></radialGradient></defs>` +
+      '<circle cx="24" cy="24" r="18" fill="url(#w)" stroke="#0a2f70"/><path d="M14 14q7-3 10 2t-3 8-9 1zM28 25q8-2 11 3t-6 11q-6-1-4-7z" fill="#57b83c" stroke="#2c7a18"/>' +
+      '<ellipse cx="24" cy="24" rx="22" ry="8" fill="none" stroke="#f4b52a" stroke-width="3" transform="rotate(-24 24 24)"/>',
+
+    taskmgr: '<rect x="4" y="6" width="40" height="36" rx="3" fill="#ece9d8" stroke="#5c6275"/><rect x="4" y="6" width="40" height="8" rx="3" fill="#2a6fe0"/><rect x="8" y="18" width="32" height="20" fill="#03140a"/>' +
+      '<path d="M8 23h32M8 28h32M8 33h32M16 18v20M24 18v20M32 18v20" stroke="#14603a"/><path d="M8 34l6-3 4 2 5-11 5 8 4-3 8 4" fill="none" stroke="#3dff7a" stroke-width="2"/>',
+
+    calc: `<defs>${grad('q', '#dfe6f7', '#8d9cc4')}</defs><rect x="9" y="4" width="30" height="40" rx="3" fill="url(#q)" stroke="#475378"/><rect x="13" y="8" width="22" height="9" fill="#d6f2c8" stroke="#5c7a50"/>` +
+      '<g fill="#fff" stroke="#59648a"><path d="M13 21h5v5h-5zM21 21h5v5h-5zM13 29h5v5h-5zM21 29h5v5h-5zM13 37h5v4h-5zM21 37h5v4h-5z"/></g><g fill="#e8663a" stroke="#8a2f10"><path d="M29 21h6v5h-6zM29 29h6v12h-6z"/></g>',
+
+    paint: '<path d="M24 6C12 6 4 14 4 23s9 17 18 17c5 0 3-5 6-7s8 1 12-3c8-10-2-24-16-24z" fill="#f3d9a4" stroke="#8a6428" stroke-width="1.5"/>' +
+      '<g stroke="#00000055"><circle cx="14" cy="19" r="4" fill="#e0382c"/><circle cx="24" cy="14" r="4" fill="#2a6fe0"/><circle cx="34" cy="19" r="4" fill="#3fae32"/><circle cx="15" cy="30" r="4" fill="#ffd32a"/></g>' +
+      '<path d="M26 34L43 8l3 2-15 27z" fill="#a8702f" stroke="#5c3a12"/><path d="M26 34q-6 2-5 9 7 1 10-6z" fill="#333"/>',
+
+    media: `<defs>${grad('r', '#ffb45a', '#d9540f')}</defs><circle cx="24" cy="24" r="20" fill="url(#r)" stroke="#8a3608" stroke-width="1.5"/><circle cx="24" cy="24" r="14" fill="#fff" opacity=".22"/><path d="M19 14l16 10-16 10z" fill="#fff" stroke="#8a3608"/>`,
+
+    control: '<rect x="5" y="8" width="38" height="32" rx="3" fill="#f4f2e6" stroke="#6d6a58"/><path d="M12 16h24M12 24h24M12 32h24" stroke="#8d9ab8" stroke-width="3"/>' +
+      '<g stroke="#00000066"><circle cx="30" cy="16" r="4.500" fill="#2a6fe0"/><circle cx="18" cy="24" r="4.500" fill="#3fae32"/><circle cx="28" cy="32" r="4.500" fill="#e2572f"/></g>',
+
+    run: '<rect x="4" y="10" width="40" height="28" rx="3" fill="#fff" stroke="#35508c" stroke-width="1.5"/><rect x="4" y="10" width="40" height="7" rx="3" fill="#2a6fe0"/><path d="M12 23l7 5-7 5" fill="none" stroke="#2f9a3a" stroke-width="3.500"/><path d="M22 33h14" stroke="#333" stroke-width="3"/>',
+
+    desktop: '<rect x="5" y="7" width="38" height="28" rx="2" fill="#4f9be8" stroke="#1d3f73" stroke-width="2"/><path d="M5 30q12-10 24-2t14-4v11H5z" fill="#62b53c"/><rect x="5" y="31" width="38" height="4" fill="#2458c8"/><path d="M17 42h14l-3-7h-8z" fill="#cfccba" stroke="#6d6a58"/>',
+
     logo: `<defs><radialGradient id="o" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ffd978"/><stop offset="1" stop-color="#d9741a"/></radialGradient></defs>` +
       '<path d="M30 4a20 20 0 1 0 14 30A17 17 0 0 1 30 4z" fill="url(#o)" stroke="#8a4608" stroke-width="1.500"/>' +
       '<path d="M37 9l2.400 5.600 5.600 2.400-5.600 2.400L37 25l-2.400-5.600L29 17l5.600-2.400z" fill="#fff" stroke="#8a4608"/>'

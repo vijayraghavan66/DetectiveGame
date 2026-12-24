@@ -286,6 +286,49 @@
     }
   };
 
+  /* ---------- Display pictures: small drawn portraits ---------- */
+  function portrait({ bg, skin, hair, style, top, glasses, beard, tie, mouth = 'M40 57q8 5 16 0' }) {
+    const hairBack = {
+      long: `<path d="M20 46q0-32 28-32t28 32v34H20z" fill="${hair}"/>`,
+      bob: `<path d="M22 44q0-30 26-30t26 30v22q-10 6-12-4H34q-2 10-12 4z" fill="${hair}"/>`,
+      bun: `<circle cx="48" cy="13" r="10" fill="${hair}"/>`
+    }[style] || '';
+    const hairFront = {
+      long: `<path d="M27 40q4-22 23-22 18 2 20 20-16-2-25-12-6 10-18 14z" fill="${hair}"/>`,
+      bob: `<path d="M27 38q3-20 21-20t21 20q-22 0-30-11-3 8-12 11z" fill="${hair}"/>`,
+      bun: `<path d="M26 42q0-24 22-24t22 24q-8-14-22-14T26 42z" fill="${hair}"/>`,
+      short: `<path d="M26 42q-2-25 23-25 22 0 21 24-6-10-9-13-14 8-31 5z" fill="${hair}"/>`,
+      thin: `<path d="M26 44q-1-17 9-22-4 8-4 16zM70 44q1-17-9-22 4 8 4 16z" fill="${hair}"/><path d="M38 21q10-4 20 0" stroke="${hair}" stroke-width="2" fill="none"/>`,
+      beanie: `<path d="M25 37q1-24 23-24t23 24z" fill="${hair}"/><rect x="24" y="31" width="48" height="10" rx="4" fill="${hair}"/><path d="M28 36h40" stroke="#fff" stroke-width="1.5" opacity=".35"/>`,
+      curls: [[30, 30], [39, 22], [50, 19], [61, 23], [68, 32], [28, 41], [69, 43]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${hair}"/>`).join('')
+    }[style] || '';
+    return svg(96, 96, `
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs>
+      ${rect(0, 0, 96, 96, 'url(#g)')}${hairBack}
+      <path d="M12 96q2-24 24-28h24q22 4 24 28z" fill="${top}"/>
+      <path d="M40 58h16v14q-8 8-16 0z" fill="${skin}"/><path d="M40 64q8 6 16 0v-4H40z" fill="#000" opacity=".12"/>
+      ${tie ? `<path d="M36 68l12 11 12-11-4 28H40z" fill="#fff"/><path d="M45 77h6l3 19H42z" fill="${tie}"/>` : ''}
+      <circle cx="26.5" cy="46" r="4.5" fill="${skin}"/><circle cx="69.500" cy="46" r="4.500" fill="${skin}"/>
+      <ellipse cx="48" cy="43" rx="21" ry="24" fill="${skin}"/>
+      ${beard ? `<path d="M29 48q2 22 19 21t19-21q-6 10-11 7-8-5-16 0-5 3-11-7z" fill="${beard}"/>` : ''}
+      ${hairFront}
+      <path d="M35 39q5-3 9 0M52 39q5-3 9 0" stroke="#4a3426" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="40" cy="45" r="2.600" fill="#24190f"/><circle cx="56" cy="45" r="2.600" fill="#24190f"/>
+      <path d="M48 46l-2 7h4" stroke="#000" stroke-opacity=".25" stroke-width="1.600" fill="none"/>
+      <path d="${mouth}" stroke="#8c3a34" stroke-width="2.400" fill="none" stroke-linecap="round"/>
+      ${glasses ? '<g fill="none" stroke="#26262b" stroke-width="2"><rect x="33" y="40" width="13" height="10" rx="3"/><rect x="50" y="40" width="13" height="10" rx="3"/><path d="M46 44h4M33 43l-6-1M63 43l6-1"/></g>' : ''}
+    `);
+  }
+
+  art.pic_mara = () => portrait({ bg: ['#ffe2a6', '#e59a4b'], skin: '#f1c6a3', hair: '#5a2f1d', style: 'long', top: '#3f6c8f' });
+  art.pic_priya = () => portrait({ bg: ['#ffd1e0', '#d86a93'], skin: '#b9794f', hair: '#1d1310', style: 'bun', top: '#7d2f55' });
+  art.pic_theo = () => portrait({ bg: ['#bdeee4', '#2f8f83'], skin: '#e7b48d', hair: '#1f4d47', style: 'beanie', top: '#d7e23a', beard: '#8a5a34' });
+  art.pic_daniel = () => portrait({ bg: ['#cdd6ff', '#5a67c9'], skin: '#7a4a2e', hair: '#17110d', style: 'short', top: '#2d3350', glasses: true, tie: '#8a2530' });
+  art.pic_mum = () => portrait({ bg: ['#ffedc4', '#c99545'], skin: '#efc3a0', hair: '#b9b4ae', style: 'curls', top: '#8a5f9e', glasses: true });
+  art.pic_hale = () => portrait({ bg: ['#e8c4bd', '#8a3b32'], skin: '#dfa985', hair: '#6d6a66', style: 'thin', top: '#22252b', beard: '#77736d', mouth: 'M40 58h16' });
+  art.pic_cole = () => portrait({ bg: ['#eee0b8', '#8a6d2f'], skin: '#f0c9a8', hair: '#c9a24f', style: 'short', top: '#1f2b45', tie: '#b88a22' });
+  art.pic_unknown = () => svg(96, 96, `${rect(0, 0, 96, 96, '#8b93a1')}<path d="M12 96q2-26 36-26t36 26z" fill="#3b414c"/><ellipse cx="48" cy="43" rx="22" ry="26" fill="#3b414c"/>${text(48, 55, '?', { size: 36, weight: 700, fill: '#fff', anchor: 'middle' })}`);
+
   /* The user picture: a square crop of the cat. */
   art.avatar = () => art.cat().replace(/viewBox="0 0 640 480" width="640" height="480"/, 'viewBox="90 120 220 220" width="220" height="220"');
 

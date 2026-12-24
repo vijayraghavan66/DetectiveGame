@@ -51,7 +51,7 @@
       const personEls = {};
       const suspects = h('div', { class: 'suspects' }, Object.entries(people).map(([id, p]) => {
         personEls[id] = h('div', { class: 'suspect' },
-          h('span', { class: 'avatar', style: `background:${p.color}` }, p.initials),
+          h('img', { class: 'avatar', src: LS.artURL(`pic_${id}`), alt: '', style: `border-color:${p.color}` }),
           h('strong', null, p.name), h('small', null, p.role));
         return personEls[id];
       }));

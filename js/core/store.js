@@ -6,6 +6,11 @@
 
   const fresh = () => ({
     muted: false,
+    crt: true,        // old-monitor screen effect
+    wall: 'meadow',   // desktop background
+    saver: 'stars',   // screensaver style
+    saverWait: 120,   // idle seconds before it starts
+    iconPos: {},      // desktop icon id -> [column, row]
     started: false,
     unlocked: {},     // folderId -> true
     restored: {},     // fileId -> true
@@ -69,10 +74,10 @@
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
-    /** Wipe the case and reload. The mute preference survives. */
+    /** Wipe the case and reload. Sound and screen preferences survive. */
     reset() {
-      const muted = state.muted;
-      state = Object.assign(fresh(), { muted });
+      const { muted, crt, wall, saver, saverWait } = state;
+      state = Object.assign(fresh(), { muted, crt, wall, saver, saverWait });
       save();
       frozen = true;
       window.location.reload();

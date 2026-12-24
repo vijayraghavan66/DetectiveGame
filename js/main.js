@@ -2,4 +2,5 @@
 (function (LS) {
   'use strict';
   LS.shell.init();
+  LS.desktop.init();
 })(window.LS);

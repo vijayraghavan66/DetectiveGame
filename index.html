@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="css/desktop.css">
   <link rel="stylesheet" href="css/windows.css">
   <link rel="stylesheet" href="css/apps.css">
+  <link rel="stylesheet" href="css/fx.css">
+  <link rel="stylesheet" href="css/os.css">
 </head>
 <body>
   <noscript><p class="noscript">This mystery needs JavaScript to run.</p></noscript>
@@ -18,7 +20,10 @@
   <div id="boot" class="boot" aria-live="polite"></div>
 
   <main id="desktop" class="desktop" hidden>
+    <div class="wallpaper" aria-hidden="true"></div>
+    <div id="scene" class="scene" aria-hidden="true"></div>
     <div id="icons" class="icons" aria-label="Desktop icons"></div>
+    <aside id="poster" class="poster" aria-label="Case file"></aside>
     <div id="windows" class="windows"></div>
     <div id="toasts" class="toasts" aria-live="polite"></div>
     <div id="popups"></div>
@@ -33,8 +38,10 @@
   <script src="js/core/audio.js"></script>
   <script src="js/data/art.js"></script>
   <script src="js/data/story.js"></script>
+  <script src="js/core/fx.js"></script>
   <script src="js/core/wm.js"></script>
   <script src="js/core/shell.js"></script>
+  <script src="js/core/desktop.js"></script>
   <script src="js/apps/files.js"></script>
   <script src="js/apps/viewer.js"></script>
   <script src="js/apps/notes.js"></script>
@@ -42,7 +49,11 @@
   <script src="js/apps/logs.js"></script>
   <script src="js/apps/terminal.js"></script>
   <script src="js/apps/board.js"></script>
+  <script src="js/apps/system.js"></script>
+  <script src="js/apps/browser.js"></script>
+  <script src="js/apps/tools.js"></script>
   <script src="js/story/progress.js"></script>
+  <script src="js/story/poster.js"></script>
   <script src="js/story/ending.js"></script>
   <script src="js/main.js"></script>
 </body>

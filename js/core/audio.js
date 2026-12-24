@@ -84,6 +84,11 @@
 
   LS.sfx = {
     arm() { armed = true; },
+    /** One musical note; silent while muted. */
+    note(freq, options) {
+      if (LS.store.state.muted || !context()) return;
+      tone(freq, options);
+    },
     play(name) {
       if (LS.store.state.muted || !sounds[name] || !context()) return;
       sounds[name]();

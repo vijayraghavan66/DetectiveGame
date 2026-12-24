@@ -35,7 +35,7 @@
 .welcome { font: italic 700 clamp(40px, 9vw, 68px) var(--title-font); text-shadow: 3px 3px 0 rgba(0, 0, 0, .25); }
 
 /* ---------- Desktop ---------- */
-.desktop { position: fixed; inset: 0; background: #3f7fd8 url("../assets/wallpaper.svg") center / cover no-repeat; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.desktop { position: fixed; inset: 0; background: #3f7fd8; overflow: hidden; user-select: none; -webkit-user-select: none; }
 .icons { position: absolute; inset: 8px 8px calc(var(--taskbar) + 8px); display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 6px; }
 .desk-icon { position: relative; width: 84px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; }
 .desk-icon .tile { width: 46px; height: 46px; filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, .45)); }
@@ -43,6 +43,28 @@
 .desk-label { font-size: 12px; line-height: 1.25; text-align: center; padding: 0 3px; text-shadow: 1px 1px 2px #000, 0 0 3px #000; word-break: break-word; }
 .desk-icon:hover .desk-label, .desk-icon:focus-visible .desk-label { background: var(--select); text-shadow: none; }
 .desk-icon:hover .tile { filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, .45)) brightness(1.08); }
+
+/* ---------- Case file panel pinned to the desktop ---------- */
+.poster { position: absolute; top: 14px; right: 14px; width: 214px; max-height: calc(100% - var(--taskbar) - 28px); display: flex; flex-direction: column; border-radius: 8px 8px 4px 4px; overflow: hidden; background: #d6dff7; border: 1px solid #fff; box-shadow: 3px 4px 14px rgba(0, 0, 30, .35); }
+.poster header { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 6px 5px 10px; color: var(--link); font-weight: 700; font-size: 12px; background: linear-gradient(90deg, #fff, #c6d3f7); flex: none; }
+.poster .fold { width: 19px; height: 19px; border-radius: 50%; background: #fff; border: 1px solid #9db2e8; color: var(--link); font-size: 10px; line-height: 1; }
+.poster-body { padding: 9px 10px 11px; overflow: auto; }
+.poster.collapsed .poster-body { display: none; }
+.flyer { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 8px 9px; margin: 2px 6px 10px; background: #fffdf0; border: 1px solid #c9bd94; box-shadow: 2px 3px 6px rgba(0, 0, 0, .28); rotate: -2deg; position: relative; }
+.flyer::before { content: ""; position: absolute; top: -6px; width: 52px; height: 13px; background: rgba(255, 236, 150, .85); rotate: 3deg; box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.flyer strong { color: #c0180f; font: 700 21px var(--title-font); letter-spacing: 3px; }
+.flyer img { width: 86px; height: 86px; border: 1px solid #444; margin: 2px 0 4px; }
+.flyer b { font-size: 13px; }
+.flyer small { font-size: 10px; color: var(--muted); }
+.poster h4 { margin: 0 0 2px; font-size: 11px; color: #0a246a; }
+.poster p { margin: 0 0 8px; font-size: 11.5px; }
+.meter { display: flex; gap: 2px; padding: 2px; background: #fff; border: 1px solid #686868; border-radius: 4px; }
+.meter i { flex: 1; height: 9px; }
+.meter i.on { background: linear-gradient(#b9f0b0, #2fd02b 45%, #b9f0b0); }
+.count { display: block; margin: 4px 0 8px; font-size: 11px; color: var(--muted); }
+.poster-actions { display: flex; gap: 6px; }
+.poster-actions .btn { flex: 1; }
+@media (max-width: 860px), (max-height: 420px) { .poster { display: none; } }
 
 /* ---------- Taskbar ---------- */
 .taskbar {

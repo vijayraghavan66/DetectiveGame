@@ -109,10 +109,27 @@
 
     const box = (title, ...children) => h('section', { class: 'taskbox' }, h('h4', null, title), h('div', null, children));
 
-    function row(cells, onClick, extraClass) {
-      return h('div', { class: `row${extraClass ? ` ${extraClass}` : ''}` },
-        h('button', { type: 'button', class: 'row-main', onClick }, cells));
+    /* The "Details" box previews whatever the pointer or keyboard is on. */
+    let details = null;
+
+    function showDetails(title, lines, art) {
+      if (!details) return;
+      clear(details).append(
+        ...(art ? [h('img', { class: 'preview', src: LS.artURL(art), alt: '' })] : []),
+        h('strong', null, title),
+        ...lines.filter(Boolean).map((line) => h('p', null, line)));
     }
+
+    /** One XP-style tile: large icon or thumbnail, then name and two lines of detail. */
+    function tileRow({ icon, art, name, lines, onClick, preview, data }) {
+      const peek = () => showDetails(name, lines, preview);
+      return h('div', { class: 'row', dataset: data },
+        h('button', { type: 'button', class: 'row-main', onClick, onPointerenter: peek, onFocus: peek },
+          art ? h('img', { class: 'thumbnail', src: LS.artURL(art), alt: '' }) : LS.xp(icon),
+          h('span', { class: 'file-copy' }, h('em', null, name), lines.map((line) => h('small', null, line)))));
+    }
+
+    const group = (title) => h('h5', { class: 'group' }, title);
 
     function render() {
       clear(crumbs);
@@ -127,8 +144,10 @@
       const tip = current === 'bin' ? 'Restore a file to put it back where it was deleted from.'
         : fs().folders[current].lock ? 'This folder was encrypted by Mara.'
           : 'Select a file to open it.';
+      details = h('div', { class: 'details' });
       clear(side).append(
         box(current === 'bin' ? 'Recycle Bin Tasks' : 'File and Folder Tasks', h('p', null, tip)),
+        h('section', { class: 'taskbox details-box' }, h('h4', null, 'Details'), details),
         box('Other Places',
           sideLink('home', 'folder', 'Mara'),
           sideLink('documents', 'folder', 'My Documents'),
@@ -141,33 +160,40 @@
       const inBin = current === 'bin';
       clear(list);
       list.classList.toggle('in-bin', inBin);
-      list.append(h('div', { class: 'row head' }, h('div', { class: 'row-main' },
-        h('span', null, 'Name'), h('span', null, inBin ? 'Deleted' : 'Date modified'), h('span', null, inBin ? 'From' : 'Type'))));
 
       const subfolders = fs().subfolders(current);
+      if (subfolders.length) list.append(group('File Folders'));
       subfolders.forEach((folderId) => {
         const folder = fs().folders[folderId];
         const locked = !fs().isFolderOpen(folderId);
-        list.append(row([
-          h('span', { class: 'name' }, LS.xp(locked ? 'folderlock' : 'folder'), h('em', null, folder.name)),
-          h('span', null, ''),
-          h('span', null, locked ? 'Encrypted folder' : 'Folder')
-        ], () => go(folderId)));
+        list.append(tileRow({
+          icon: locked ? 'folderlock' : 'folder',
+          name: folder.name,
+          data: { folder: folderId },
+          lines: [locked ? 'Encrypted folder' : 'File folder'],
+          onClick: () => go(folderId)
+        }));
       });
 
       const items = fs().list(current);
+      if (items.length) list.append(group(inBin ? 'Deleted files' : 'Files stored in this folder'));
       items.forEach((file) => {
-        const name = h('span', { class: 'name' }, LS.xp(typeIcons[file.type]), h('em', null, file.name));
-        const entry = row([
-          name,
-          h('span', null, inBin ? file.deleted : file.modified),
-          h('span', null, inBin ? fs().folders[file.from].name : typeNames[file.type])
-        ], () => {
-          if (inBin) {
-            LS.sfx.play('error');
-            status.textContent = `Restore “${file.name}” before opening it.`;
-          } else {
-            LS.shell.openFile(file.id);
+        // Binned files show only their icon: restoring is what lets you look inside.
+        const art = inBin ? null : file.art;
+        const entry = tileRow({
+          icon: typeIcons[file.type],
+          art,
+          preview: art,
+          name: file.name,
+          data: { file: file.id },
+          lines: inBin ? [`Deleted ${file.deleted}`, `From ${fs().folders[file.from].name}`] : [typeNames[file.type], file.modified],
+          onClick: () => {
+            if (inBin) {
+              LS.sfx.play('error');
+              status.textContent = `Restore “${file.name}” before opening it.`;
+            } else {
+              LS.shell.openFile(file.id);
+            }
           }
         });
         if (inBin) entry.append(h('button', { type: 'button', class: 'btn small restore', onClick: () => restoreFile(file) }, 'Restore'));
@@ -177,7 +203,8 @@
       const count = subfolders.length + items.length;
       if (!count) list.append(h('p', { class: 'empty' }, 'This folder is empty.'));
       status.textContent = `${count} item${count === 1 ? '' : 's'}`;
-      win.titleEl.textContent = fs().folders[current].name;
+      LS.wm.setTitle(win.id, fs().folders[current].name);
+      showDetails(fs().folders[current].name, [fs().folders[current].lock ? 'Encrypted folder' : 'File folder', status.textContent]);
     }
 
     views[win.id] = go;

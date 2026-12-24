@@ -24,6 +24,19 @@
     return thread.messages.concat(live);
   }
 
+  /** A framed display picture, with an online or offline dot. */
+  function picture(id, status, big) {
+    return h('span', { class: `dp ${status}${big ? ' big' : ''}` }, h('img', { src: LS.artURL(`pic_${id}`), alt: '' }), h('i'));
+  }
+
+  const presence = {
+    theo: ['away', 'night shift. ask me about birds'],
+    priya: ['online', '♥ find her'],
+    daniel: ['online', 'on deadline — back at 9'],
+    unknown: ['busy', ''],
+    mum: ['away', 'gone to bed x']
+  };
+
   const unreadTotal = () => Object.values(LS.store.state.unread).reduce((a, b) => a + b, 0);
 
   function markRead(id) {
@@ -49,12 +62,12 @@
         const last = (t) => messagesFor(t).slice(-1)[0].at;
         return last(b).localeCompare(last(a));
       });
-      clear(list).append(h('div', { class: 'me-card' }, h('i', { class: 'buddy away' }), h('span', null, h('b', null, 'Mara Venn'), ' (Appear Offline)')));
+      clear(list).append(h('div', { class: 'me-card' }, picture('mara', 'away'), h('span', null, h('b', null, 'Mara Venn'), h('small', null, 'Appear Offline'))));
       ordered.forEach((thread) => {
         const last = messagesFor(thread).slice(-1)[0];
         const unread = LS.store.state.unread[thread.id];
         list.append(h('button', { type: 'button', class: `thread${thread.id === activeId ? ' active' : ''}${unread ? ' unread' : ''}`, dataset: { thread: thread.id }, onClick: () => select(thread.id) },
-          h('i', { class: 'buddy', style: `--c:${thread.color}` }),
+          picture(thread.id, presence[thread.id][0]),
           h('span', { class: 'thread-copy' }, h('strong', null, thread.name), h('small', null, `${last.from === 'me' ? 'Mara: ' : ''}${last.text}`)),
           unread ? h('span', { class: 'badge' }, unread) : null));
       });
@@ -90,7 +103,8 @@
       pane.append(
         h('header', null,
           h('button', { type: 'button', class: 'btn small mobile-back', 'aria-label': 'Back to contacts', html: LS.icon('back', 14), onClick: () => { activeId = null; body.classList.remove('in-thread'); renderList(); renderPane(); } }),
-          h('span', null, 'To: ', h('strong', null, thread.name))),
+          picture(thread.id, presence[thread.id][0], true),
+          h('span', { class: 'who' }, h('strong', null, thread.name), h('small', null, presence[thread.id][1] || 'No personal message'))),
         bubbles,
         h('footer', { class: 'composer' },
           h('input', { type: 'text', disabled: true, placeholder: 'You are offline. Messages cannot be sent.', 'aria-label': 'Reply disabled' }),

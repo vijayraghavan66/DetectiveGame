@@ -4,7 +4,7 @@
 
   const { h, clear } = LS;
   const apps = {};           // id -> {name, icon, open(arg), badge()}
-  const desktopOrder = ['files', 'bin', 'messages', 'notes', 'photos', 'terminal', 'logs', 'board'];
+  const desktopOrder = ['computer', 'files', 'bin', 'browser', 'messages', 'notes', 'photos', 'terminal', 'logs', 'board'];
   const $ = (id) => document.getElementById(id);
   let popup = null;
 
@@ -14,7 +14,10 @@
 
   function openApp(id, arg) {
     closePopup();
-    if (apps[id]) apps[id].open(arg);
+    if (!apps[id]) return;
+    document.body.classList.add('busy');     // the little hourglass moment
+    setTimeout(() => document.body.classList.remove('busy'), 350);
+    apps[id].open(arg);
   }
 
   function openFile(fileId) {
@@ -156,15 +159,28 @@
     const item = (label, iconEl, onClick) => h('button', { type: 'button', onClick: () => { closePopup(); onClick(); } }, iconEl, h('span', null, label));
     const appItem = (id) => item(apps[id].name, LS.tile(id, apps[id].glyph), () => openApp(id));
     const place = (label, glyph, onClick) => item(label, LS.tile('files', glyph), onClick);
+    const left = h('div');
+    const pinned = ['browser', 'messages', 'notes', 'terminal', 'logs', 'board'];
+    const programs = ['calc', 'paint', 'media', 'taskmgr'];
+    const fill = (all) => {
+      clear(left).append(...(all ? programs : pinned).map(appItem), h('hr'),
+        h('button', { type: 'button', class: 'all-programs', onClick: () => { fill(!all); left.querySelector('.all-programs').focus(); } },
+          h('span', null, all ? '◀  Back' : 'All Programs  ▶')));
+    };
+    fill(false);
     return h('nav', { class: 'start-menu', 'aria-label': 'Start menu' },
       h('div', { class: 'menu-user' }, userPicture(), 'Mara Venn'),
       h('div', { class: 'menu-cols' },
-        h('div', null, ['messages', 'notes', 'terminal', 'logs', 'board'].map(appItem)),
+        left,
         h('div', null,
           place('My Documents', 'folder', () => LS.files.open('documents')),
           place('My Pictures', 'image', () => LS.files.open('pictures')),
           place('Downloads', 'folder', () => LS.files.open('downloads')),
+          appItem('computer'),
           appItem('bin'),
+          h('hr'),
+          appItem('control'),
+          place('Run…', 'run', () => LS.system.run()),
           h('hr'),
           place('Priya’s briefing', 'text', () => openFile('readme')),
           place('Help me (hints)', 'info', () => openApp('board', 'threads')),
@@ -195,14 +211,16 @@
     LS.wm.list().forEach((win) => {
       const active = LS.wm.focused === win.id && !win.minimized;
       const meta = apps[win.app] || {};
+      const nagging = win.app === 'messages' && !active && apps.messages.badge() > 0;
       running.append(h('button', {
-        class: `task-btn${active ? ' active' : ''}`, type: 'button', title: win.title, 'aria-label': win.title,
+        class: `task-btn${active ? ' active' : ''}${nagging ? ' flash' : ''}`, type: 'button', title: win.title, 'aria-label': win.title, dataset: { task: win.id },
         onClick: () => (active ? LS.wm.minimize(win.id) : LS.wm.restore(win.id))
       }, LS.tile(win.app, meta.glyph), h('span', null, win.title)));
     });
     const unread = apps.messages.badge();
     const tray = $('tray-chat');
     clear(tray).append(LS.tile('messages'), ...(unread ? [h('span', { class: 'badge' }, unread)] : []));
+    tray.classList.toggle('nag', unread > 0);
     tray.title = unread ? `${unread} unread message${unread === 1 ? '' : 's'}` : 'Messenger';
     tray.setAttribute('aria-label', tray.title);
   }
@@ -211,13 +229,18 @@
     bar.append(
       h('button', { class: 'start', type: 'button', 'aria-label': 'Start menu', onClick: () => togglePopup('start', startMenu) },
         LS.xp('logo'), h('span', null, 'start')),
+      h('div', { class: 'quick' },
+        [['desktop', 'Show the Desktop', () => LS.wm.showDesktop()], ['globe', 'Internet', () => openApp('browser')], ['media', 'Media Player', () => openApp('media')]]
+          .map(([glyph, label, onClick]) => h('button', { type: 'button', title: label, 'aria-label': label, onClick }, LS.xp(glyph)))),
       h('div', { class: 'task-apps', id: 'task-apps' }),
       h('div', { class: 'tray' },
         h('span', { class: 'tray-ico', title: 'Network disabled by remote user' }, LS.xp('offline')),
         h('button', { class: 'tray-btn', id: 'tray-chat', type: 'button', onClick: () => openApp('messages') }),
+        h('button', { class: 'tray-btn', id: 'crt-toggle', type: 'button', html: LS.icon('screen', 16), onClick: LS.fx.toggleCrt }),
         h('button', { class: 'tray-btn', id: 'mute', type: 'button', onClick: toggleMute }),
         h('button', { class: 'tray-btn clock', id: 'clock', type: 'button', onClick: () => togglePopup('calendar', calendar) })));
     paintMute();
+    LS.fx.paintCrt();
     paintClock();
   }
 
@@ -243,6 +266,8 @@
       LS.tile(id, glyph), badge ? h('span', { class: 'badge' }, badge) : null, h('span', { class: 'desk-label' }, label)));
     desktopOrder.forEach((id) => add(id, apps[id].name, apps[id].glyph, () => openApp(id), apps[id].badge ? apps[id].badge() : 0));
     add('readme', 'read_me_first.txt', 'text', () => openFile('readme'));
+    LS.desktop.layout();
+    LS.poster.render();
   }
 
   /* ---------- Logon and boot ---------- */
@@ -262,7 +287,7 @@
     const boot = $('boot');
     const returning = LS.store.state.started;
     boot.hidden = false;
-    boot.className = 'boot';
+    boot.className = 'boot power-on';
     $('desktop').hidden = true;
     const user = h('button', { class: 'user-tile power', type: 'button', onClick: () => {
       LS.sfx.arm();
@@ -272,6 +297,7 @@
       h('small', null, returning ? 'Logged on · click to resume' : 'Missing since 18 December · click to log on')));
     clear(boot).append(h('div', { class: 'logon' },
       h('div', { class: 'logon-bar top' }),
+      LS.fx.logonScenery(),
       h('div', { class: 'logon-mid' },
         h('div', { class: 'logon-brand' },
           brand(),
@@ -314,6 +340,7 @@
     timers.push(setTimeout(() => {
       clear(boot).append(h('div', { class: 'logon' },
         h('div', { class: 'logon-bar top' }),
+        LS.fx.logonScenery(),
         h('div', { class: 'logon-mid', style: 'display:grid;place-items:center;grid-template-columns:1fr' }, h('p', { class: 'welcome' }, 'welcome')),
         h('div', { class: 'logon-bar bottom' })));
       LS.sfx.play('boot');
@@ -331,6 +358,10 @@
     boot.classList.add('leaving');
     setTimeout(() => { boot.hidden = true; }, 400);
     $('desktop').hidden = false;
+    LS.fx.buildScene();
+    LS.system.paintWall();
+    $('desktop').classList.add('arrive');
+    setTimeout(() => $('desktop').classList.remove('arrive'), 1400);
     renderIcons();
     renderTaskbar();
     const first = !LS.store.state.started;
@@ -341,10 +372,17 @@
 
   function shutDown() {
     closePopup();
-    LS.wm.closeAll();
-    clear($('toasts'));
-    LS.store.save();
-    logonScreen();
+    LS.desktop.closeMenu();
+    LS.sfx.play('close');
+    $('desktop').classList.add('power-off');
+    setTimeout(() => {
+      $('desktop').classList.remove('power-off');
+      LS.wm.closeAll();
+      clear($('toasts'));
+      LS.fx.clearScene();
+      LS.store.save();
+      logonScreen();
+    }, 420);
   }
 
   function init() {
@@ -367,6 +405,7 @@
       if (event.target.matches('input, textarea') && (event.key.length === 1 || event.key === 'Backspace')) LS.sfx.play('key');
     });
     setInterval(tick, 1000);
+    LS.fx.init();
     logonScreen();
   }
 
